@@ -1,0 +1,11 @@
+# Build
+*.o
+*.exe
+restaurant
+build/
+out/
+
+# IDE
+.vscode/
+.idea/
+*.user
