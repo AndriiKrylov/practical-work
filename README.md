@@ -48,7 +48,7 @@ g++ -std=c++17 -Iinclude src/\*.cpp -o restaurant
 
 \- \[x] Підготовка проєкту
 
-\- \[ ] Table
+\- [x] Table
 
 \- [x] Reservation
 
