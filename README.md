@@ -52,7 +52,7 @@ g++ -std=c++17 -Iinclude src/\*.cpp -o restaurant
 
 \- [x] Reservation
 
-\- \[ ] Restaurant
+\- [x] Restaurant
 
 \- \[ ] MenuItem, Dish, Drink, Dessert
 
