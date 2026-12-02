@@ -54,7 +54,7 @@ g++ -std=c++17 -Iinclude src/\*.cpp -o restaurant
 
 \- [x] Restaurant
 
-\- \[ ] MenuItem, Dish, Drink, Dessert
+\- [x] MenuItem, Dish, Drink, Dessert
 
 \- \[ ] Order
 
