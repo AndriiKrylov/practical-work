@@ -1,13 +1,28 @@
 #include "Restaurant.h"
+#include "Dish.h"
+#include "Drink.h"
+#include "Dessert.h"
 #include <iostream>
 
-Restaurant::Restaurant() : nextReservationId(1) {
+Restaurant::Restaurant() : nextReservationId(1), nextOrderId(1) {
     tables.push_back(Table(1, 2));
     tables.push_back(Table(2, 2));
     tables.push_back(Table(3, 4));
     tables.push_back(Table(4, 4));
     tables.push_back(Table(5, 6));
     tables.push_back(Table(6, 8));
+
+    menu.push_back(new Dish(1, "Борщ", 120, 15, 350));
+    menu.push_back(new Dish(2, "Стейк", 380, 25, 300));
+    menu.push_back(new Drink(3, "Чай", 40, 5, 300, false));
+    menu.push_back(new Drink(4, "Лимонад", 70, 3, 400, true));
+    menu.push_back(new Dessert(5, "Чізкейк", 90, 3, 150, false));
+    menu.push_back(new Dessert(6, "Наполеон", 95, 3, 160, true));
+}
+
+Restaurant::~Restaurant() {
+    for (MenuItem* item : menu) delete item;
+    for (Order* order : orders) delete order;
 }
 
 Table* Restaurant::findTable(int id) {
@@ -36,6 +51,21 @@ Reservation* Restaurant::findReservation(int id) {
     return nullptr;
 }
 
+MenuItem* Restaurant::findMenuItem(int id) {
+    for (MenuItem* item : menu) {
+        if (item->getId() == id) return item;
+    }
+    return nullptr;
+}
+
+Order* Restaurant::findOrderByTable(int tableId) {
+    // шукаємо з кінця: останнє замовлення столу
+    for (auto it = orders.rbegin(); it != orders.rend(); ++it) {
+        if ((*it)->getTableId() == tableId) return *it;
+    }
+    return nullptr;
+}
+
 void Restaurant::showTables() const {
     std::cout << "\n--- Столики ---\n";
     for (const auto& t : tables) {
@@ -57,6 +87,14 @@ void Restaurant::showReservations() const {
                   << ", час: " << r.getHour() << ":00"
                   << ", стіл " << r.getTableId()
                   << (r.hasArrived() ? " (прийшли)" : " (очікуємо)") << "\n";
+    }
+}
+
+void Restaurant::showMenu() const {
+    std::cout << "\n--- Меню ---\n";
+    for (const MenuItem* item : menu) {
+        std::cout << item->getId() << ". [" << item->getCategory() << "] "
+                  << item->describe() << "\n";
     }
 }
 
@@ -106,5 +144,80 @@ bool Restaurant::guestsArrived(int reservationId) {
 
     r->markArrived();
     std::cout << "Гості " << r->getGuestName() << " сіли за стіл " << table->getId() << ".\n";
+    return true;
+}
+
+bool Restaurant::takeOrder(int tableId, const std::vector<int>& menuItemIds) {
+    Table* table = findTable(tableId);
+    if (table == nullptr) {
+        std::cout << "Помилка: столика з таким номером немає.\n";
+        return false;
+    }
+    if (table->getState() != TableState::Occupied) {
+        std::cout << "Помилка: замовлення можна прийняти лише в гостей, які сіли за стіл.\n";
+        return false;
+    }
+    if (menuItemIds.empty()) {
+        std::cout << "Помилка: замовлення не може бути порожнім.\n";
+        return false;
+    }
+
+    Order* order = new Order(nextOrderId, tableId);
+    for (int itemId : menuItemIds) {
+        MenuItem* item = findMenuItem(itemId);
+        if (item == nullptr) {
+            std::cout << "Помилка: позиції меню №" << itemId << " не існує.\n";
+            delete order;
+            return false;
+        }
+        order->addItem(item);
+    }
+
+    nextOrderId++;
+    orders.push_back(order);
+    table->changeState(TableState::OrderPlaced);
+    kitchen.addOrder(order);
+    order->show();
+    return true;
+}
+
+bool Restaurant::startCooking() {
+    Order* order = kitchen.startCooking();
+    if (order == nullptr) return false;
+
+    Table* table = findTable(order->getTableId());
+    if (table != nullptr) table->changeState(TableState::Cooking);
+    return true;
+}
+
+bool Restaurant::finishCooking(int tableId) {
+    Table* table = findTable(tableId);
+    Order* order = findOrderByTable(tableId);
+    if (table == nullptr || order == nullptr) {
+        std::cout << "Помилка: для цього столика немає замовлення.\n";
+        return false;
+    }
+    if (table->getState() != TableState::Cooking) {
+        std::cout << "Помилка: страви цього столика ще не готуються.\n";
+        return false;
+    }
+    return kitchen.finishCooking(order);
+}
+
+bool Restaurant::serveOrder(int tableId) {
+    Table* table = findTable(tableId);
+    Order* order = findOrderByTable(tableId);
+    if (table == nullptr || order == nullptr) {
+        std::cout << "Помилка: для цього столика немає замовлення.\n";
+        return false;
+    }
+    if (order->getStatus() != OrderStatus::Ready) {
+        std::cout << "Помилка: подача неможлива, поки страви не приготовані.\n";
+        return false;
+    }
+
+    order->changeStatus(OrderStatus::Served);
+    table->changeState(TableState::Served);
+    std::cout << "Страви подано на стіл " << tableId << ".\n";
     return true;
 }
