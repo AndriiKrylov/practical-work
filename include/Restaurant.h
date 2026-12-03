@@ -6,6 +6,7 @@
 #include "MenuItem.h"
 #include "Order.h"
 #include "Kitchen.h"
+#include "ActionHistory.h"
 
 class Restaurant {
 private:
@@ -14,6 +15,7 @@ private:
     std::vector<MenuItem*> menu;     // Restaurant володіє об'єктами меню
     std::vector<Order*> orders;      // Restaurant володіє замовленнями
     Kitchen kitchen;
+    ActionHistory history;
     int nextReservationId;
     int nextOrderId;
 
