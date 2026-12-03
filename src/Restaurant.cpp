@@ -3,6 +3,7 @@
 #include "Drink.h"
 #include "Dessert.h"
 #include <iostream>
+#include <algorithm>
 
 Restaurant::Restaurant() : nextReservationId(1), nextOrderId(1) {
     tables.push_back(Table(1, 2));
@@ -220,4 +221,47 @@ bool Restaurant::serveOrder(int tableId) {
     table->changeState(TableState::Served);
     std::cout << "Страви подано на стіл " << tableId << ".\n";
     return true;
+    void Restaurant::showReservationsByTime() const {
+    std::cout << "\n--- Бронювання за часом ---\n";
+    if (reservations.empty()) {
+        std::cout << "Бронювань немає.\n";
+        return;
+    }
+    std::vector<Reservation> sorted = reservations;
+    std::sort(sorted.begin(), sorted.end(),
+              [](const Reservation& a, const Reservation& b) {
+                  return a.getHour() < b.getHour();
+              });
+    for (const auto& r : sorted) {
+        std::cout << r.getHour() << ":00 - №" << r.getId() << ", "
+                  << r.getGuestName() << ", гостей: " << r.getGuestCount()
+                  << ", стіл " << r.getTableId() << "\n";
+    }
+}
+
+void Restaurant::showMenuByPrice() const {
+    std::cout << "\n--- Меню за ціною (від дешевших) ---\n";
+    std::vector<const MenuItem*> sorted(menu.begin(), menu.end());
+    std::sort(sorted.begin(), sorted.end(),
+              [](const MenuItem* a, const MenuItem* b) {
+                  return a->getPrice() < b->getPrice();
+              });
+    for (const MenuItem* item : sorted) {
+        std::cout << item->getId() << ". [" << item->getCategory() << "] "
+                  << item->describe() << "\n";
+    }
+}
+
+void Restaurant::searchMenu(const std::string& text) const {
+    std::cout << "\n--- Результати пошуку: \"" << text << "\" ---\n";
+    bool found = false;
+    for (const MenuItem* item : menu) {
+        if (item->getName().find(text) != std::string::npos) {
+            std::cout << item->getId() << ". [" << item->getCategory() << "] "
+                      << item->describe() << "\n";
+            found = true;
+        }
+    }
+    if (!found) std::cout << "Нічого не знайдено.\n";
+}
 }

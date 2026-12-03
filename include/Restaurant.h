@@ -26,6 +26,10 @@ private:
     Order* findOrderByTable(int tableId);
 
 public:
+    bool payBill(int tableId);
+    bool releaseTable(int tableId);
+    void showHistory() const;
+
     Restaurant();
     ~Restaurant();
 
@@ -50,4 +54,9 @@ public:
     bool startCooking();                 // бере найстаріше замовлення з черги
     bool finishCooking(int tableId);     // страви готові
     bool serveOrder(int tableId);        // подача столу
+    
+    // Алгоритми: сортування та пошук
+    void showReservationsByTime() const;           // бронювання за часом
+    void showMenuByPrice() const;                  // меню за ціною
+    void searchMenu(const std::string& text) const; // пошук за назвою
 };
