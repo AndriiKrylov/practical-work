@@ -221,6 +221,7 @@ bool Restaurant::serveOrder(int tableId) {
     table->changeState(TableState::Served);
     std::cout << "Страви подано на стіл " << tableId << ".\n";
     return true;
+}
     void Restaurant::showReservationsByTime() const {
     std::cout << "\n--- Бронювання за часом ---\n";
     if (reservations.empty()) {
@@ -264,4 +265,42 @@ void Restaurant::searchMenu(const std::string& text) const {
     }
     if (!found) std::cout << "Нічого не знайдено.\n";
 }
+bool Restaurant::payBill(int tableId) {
+    Table* table = findTable(tableId);
+    Order* order = findOrderByTable(tableId);
+    if (table == nullptr || order == nullptr) {
+        std::cout << "Помилка: для цього столика немає замовлення.\n";
+        return false;
+    }
+    if (table->getState() != TableState::Served) {
+        std::cout << "Помилка: оплата неможлива, поки страви не подано.\n";
+        return false;
+    }
+
+    table->changeState(TableState::Paid);
+    std::cout << "Стіл " << tableId << " сплатив " << order->getTotal() << " грн.\n";
+    history.add("Оплата: стіл " + std::to_string(tableId)
+                + ", сума " + std::to_string(static_cast<int>(order->getTotal())) + " грн");
+    return true;
+}
+
+bool Restaurant::releaseTable(int tableId) {
+    Table* table = findTable(tableId);
+    if (table == nullptr) {
+        std::cout << "Помилка: столика з таким номером немає.\n";
+        return false;
+    }
+    if (table->getState() != TableState::Paid) {
+        std::cout << "Помилка: звільнити столик можна лише після оплати.\n";
+        return false;
+    }
+
+    table->changeState(TableState::Free);
+    std::cout << "Стіл " << tableId << " звільнено.\n";
+    history.add("Звільнення: стіл " + std::to_string(tableId));
+    return true;
+}
+
+void Restaurant::showHistory() const {
+    history.show();
 }
